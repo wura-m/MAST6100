@@ -1,6 +1,7 @@
 # MAST6100 - Final Project On The Quality Of White Wine
 
 Project Overview
+
 The project investigates the use of classification models to predict the quality of white wine based on its physiochemical properties.
 
 # Research Question
