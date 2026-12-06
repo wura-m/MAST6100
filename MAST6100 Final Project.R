@@ -36,3 +36,34 @@ table(wine$quality)
 
 # 5. Check the number of duplicated rows
 sum(duplicated(wine))
+
+
+
+# EDA of the data
+
+# Selecting the 11 physicochemical variables
+wine_predictors <- wine[, 1:11]
+
+# Standardising the variables
+wine_scaled <- scale(wine_predictors)
+
+# Creating boxplot
+boxplot(wine_scaled,
+        main = "Boxplot of Standardised Phsicochemical Variables",
+        ylab = "Standardised Values",
+        las = 2,
+        col = "lightblue")
+
+
+#Creating histograms of the variables
+
+par(mfrow = c(4,3))
+
+for ( i in 1:11){
+  hist(wine_predictors[, i],
+       main = names(wine_predictors) [i],
+       xlab = "Values",
+       col = "lightblue",
+       border = "white")
+}
+par(mfrow = c(1,1))
