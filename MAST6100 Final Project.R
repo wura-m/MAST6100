@@ -141,7 +141,7 @@ z_values
 p_values <- 2 * (1 - pnorm(abs(z_values)))
 p_values
 
-# Looking at both the p-values and z-values we see that citirc acid total sulfur dioxide isn't significant in both medium vs low and high vs low.
+# Looking at both the p-values and z-values we see that citric acid and total sulfur dioxide isn't significant in both medium vs low and high vs low.
 # Also see that pH isn't significant in the medium vs low but is significant for high vs low
 
 
@@ -180,3 +180,66 @@ mean(wine_train$quality_category == predicted_train)
 # The training accuracy here is 57.39%
 
 # The results shows that the model has similar performance on both data sets.
+
+
+
+# Decision Tree
+
+#Fitting Classification Trees
+
+#Installing packages
+install.packages("rpart")
+library(rpart)
+library(rpart.plot)
+
+#Building the tree using the train data
+tree_model <- rpart(quality_category ~ . - quality, 
+                    data = wine_train,
+                    method = "class",
+                    control = rpart.control(minsplit = 10, cp = 0.01))
+
+#Visualisation of the tree
+rpart.plot(tree_model, box.palette = "auto", nn = TRUE)
+
+#Summary of the decision tree
+summary(tree_model)
+
+#Making predictions of the tree and evaluating
+predictions <- predict(tree_model, wine_test, type = "class")
+
+library(caret)
+#Creating the confusion matrix
+confusionMatrix(predictions, wine_test$quality_category)
+
+
+# Pruning the Tree
+
+printcp(tree_model) 
+
+#Identifies the optimal cp value
+optimal_cp <- tree_model$cptable[which.min(tree_model$cptable[, "xerror"]), "CP"]
+
+#Prunes the tree
+pruned_tree <- prune(tree_model, cp = optimal_cp)
+
+#Visualises the pruned tree
+rpart.plot(pruned_tree)
+
+# Prediction of the pruned tree
+pruned_predictions <- predict(pruned_tree, wine_test, type = "class")
+
+library(caret)
+#Confusion matrix of the pruned tree
+confusionMatrix(pruned_predictions, wine_test$quality_category)
+#Test accuracy is 58.19%
+
+
+# Making predictions on the training data
+pruned_train_predictions <- predict(pruned_tree, wine_train, type = "class")
+
+# Calculating training accuracy
+mean(pruned_train_predictions == wine_train$quality_category)
+#Training accuracy is 56.96%
+
+# The training and test data set are very similar, with the test accuracy being slightly better by 1.23%, indicating that the model
+# performs similarly in both data sets.
