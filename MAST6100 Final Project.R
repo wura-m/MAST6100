@@ -243,3 +243,40 @@ mean(pruned_train_predictions == wine_train$quality_category)
 
 # The training and test data set are very similar, with the test accuracy being slightly better by 1.23%, indicating that the model
 # performs similarly in both data sets.
+
+
+
+# Random Forest
+
+#Installing packages
+install.packages("randomForest")
+library(randomForest)
+
+set.seed(1)
+
+#Building random forest
+rf_model <- randomForest(quality_category ~ . -quality,
+                         data = wine_train,
+                         mtry = 3, 
+                         importance = TRUE)
+rf_model
+#OOB error rate is 29.38%
+
+#Predictions on the test data
+rf_predict <- predict(rf_model, newdata = wine_test)
+
+#Calculating test accuracy
+mean(rf_predict == wine_test$quality_category)
+#Test accuracy = 72.47%
+
+#Confusion Matrix
+table(wine_test$quality_category, rf_predict)
+
+#Variable importance
+importance(rf_model)
+
+#Visualising the variable importance
+varImpPlot(rf_model)
+
+# In the model we see that alcohol is the most important predictor according to 
+# both MeanDecreaseAccuracy andMeanDecreaseGini, followed by  density and then volatile acidity
