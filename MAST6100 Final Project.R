@@ -280,3 +280,59 @@ varImpPlot(rf_model)
 
 # In the model we see that alcohol is the most important predictor according to 
 # both MeanDecreaseAccuracy andMeanDecreaseGini, followed by  density and then volatile acidity
+
+
+# Deep Learning
+
+#Loading Required Packages
+library(reticulate)
+use_condaenv("r-reticulate", required = TRUE)
+
+library(keras3)
+library(magrittr)
+
+# Defining the model
+model <- keras_model_sequential() %>%
+  layer_dense(units = 128, activation = 'relu', input_shape = c(11)) %>%
+  layer_dropout(rate = 0.4) %>%
+  layer_dense(units = 64, activation = 'relu') %>%
+  layer_dropout(rate = 0.3) %>%
+  layer_dense(units = 3, activation = 'softmax')
+
+# Compiling the model
+model %>% compile(
+  loss = 'categorical_crossentropy',
+  optimizer = optimizer_rmsprop(),
+  metrics = c('accuracy')
+)
+
+# Training the model
+x_train <- scale(wine_train[, 1:11])
+x_test <- scale(wine_test [, 1:11],
+                center = attr(x_train, "scaled:center"),
+                scale = attr(x_train, "scaled:scale"))
+
+y_train <- to_categorical(as.integer(wine_train$quality_category)-1, 3)
+y_test <- to_categorical(as.integer(wine_test$quality_category) -1, 3)
+
+# Fitting the model
+wine_history <- model %>% fit(
+  x_train, y_train,
+  epochs = 30, batch_size = 128,
+  validation_split = 0.2
+)
+
+#Plotting the model
+plot(wine_history)
+
+
+# Creating confusion matrix
+
+library(caret)
+dl_probabilities <- model %>% predict(x_test)
+dl_predicted_class <- factor(c("Low", "Medium", "High")[max.col(dl_probabilities)],
+                             levels = c("Low", "Medium", "High"))
+confusionMatrix(data = dl_predicted_class,
+                reference = wine_test$quality_category)
+
+# We see that the accuracy of the model is 60.15%, indicating that it is the second best model in correctly predicting wine samples into their respective category.
